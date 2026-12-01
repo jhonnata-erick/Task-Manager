@@ -7,10 +7,12 @@ import BuildWorkspaceForm from "../features/workspaces/components/BuildWorkspace
 import { Workspace } from "./routes/Workspace";
 import { Board } from "./routes/Board";
 import { TabManager } from "../features/workspaces/components/TabManager";
+import App from "./App";
 const router = createBrowserRouter([
   {
     element: <OnlineWrapper />,
     children: [
+      { path: "/", element: <App /> },
       { path: "/start", element: <Start /> },
       { path: "/createworkspace", element: <BuildWorkspaceForm /> },
       {
