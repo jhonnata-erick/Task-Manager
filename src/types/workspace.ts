@@ -76,6 +76,7 @@ export interface Workspace {
 
 export interface Project {
   id: `project-${number}`;
+  color: string;
   type: "project";
   workspaceId: `workspace-${number}`;
   title: string;
@@ -95,9 +96,9 @@ export interface Task {
   id: `task-${number}`;
   type: "task";
   title: string;
-  status: string;
-  workspaceId: `workspace-${number}`;
-  projectId: `project-${number}`;
+  statusId: string;
+  workspaceId: string;
+  projectId: string;
   dueDate?: string;
   createdAt: string;
   updatedAt?: string;

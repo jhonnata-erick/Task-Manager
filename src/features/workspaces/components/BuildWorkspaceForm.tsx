@@ -1,144 +1,193 @@
 import { useState, type SubmitEvent } from "react";
-import Form from "../../../components/ui/form/form";
-import InputText from "../../../components/ui/form/input";
-import Modal from "../../../components/ui/modal/Modal";
-import type { Project, Status, Task } from "../../../types/workspace";
+import Button from "../../../components/ui/button/button";
+import { Form } from "../../../components/ui/form/form";
+import {
+  FormProvider,
+  useFormContext,
+} from "../../../components/ui/form/formProvider";
+import { InputText } from "../../../components/ui/form/inputText";
+import { Modal } from "../../../components/ui/modal/Modal";
+import type { FieldProperties } from "../../../types/formTypes";
+import type { Project, Status } from "../../../types/workspace";
 import useWorkspaceStore from "../../../store/useWorkspaceStore";
 import createId from "../../../utils/idgen";
 import { useNavigate } from "react-router";
 
-interface FormData {
-  workspace: {
-    name: string;
-  };
-  goal: {
-    title: string;
-    newColumn: string;
-    columns: string[];
-  };
-  tasks: Task[];
-}
-
-function BuildWorkspaceForm() {
-  const [formData, setFormData] = useState<FormData>({
-    workspace: {
-      name: "",
-    },
-    goal: {
-      title: "",
-      newColumn: "",
-      columns: ["To-Do", "Doing", "Done"],
-    },
-    tasks: [],
-  });
+function BuildWorkspaceFormContent() {
+  const [columns, setColumns] = useState(["To-Do", "Doing", "Done"]);
+  const [formError, setFormError] = useState("");
+  const { formDataRef, setFormData } = useFormContext();
   const build = useWorkspaceStore((s) => s.application.buildWorkspace);
   const navigate = useNavigate();
 
-  function handleSubmit(event: SubmitEvent) {
-    console.log("handling Submit");
+  function handleAddColumn() {
+    const columnName = formDataRef.current.newColumn?.value;
+    if (typeof columnName !== "string" || !columnName.trim()) return;
+
+    const normalizedName = columnName.trim();
+    if (
+      columns.some(
+        (column) => column.toLowerCase() === normalizedName.toLowerCase(),
+      )
+    ) {
+      return;
+    }
+
+    setColumns((previous) => [...previous, normalizedName]);
+    const newColumnField = formDataRef.current.newColumn;
+    if (newColumnField) {
+      const newColumnInput = newColumnField.fieldRef.current;
+      if (newColumnInput) newColumnInput.value = "";
+      setFormData((previous) => ({
+        ...previous,
+        newColumn: { ...newColumnField, value: "" },
+      }));
+    }
+  }
+
+  function handleSubmit(
+    event: SubmitEvent,
+    formData: Record<string, FieldProperties>,
+    validInputs: Record<
+      string,
+      | string
+      | true
+      | ((value: string | number | readonly string[]) => string | true)
+      | undefined
+    >,
+  ) {
     event.preventDefault();
+    if (
+      !Object.values(validInputs).every(
+        (validation) => validation === true || validation === undefined,
+      )
+    ) {
+      setFormError("Revise os campos obrigatórios antes de continuar.");
+      return;
+    }
+
+    const workspaceName = formData.workspaceName.value;
+    const projectName = formData.projectName.value;
+    if (
+      typeof workspaceName !== "string" ||
+      typeof projectName !== "string" ||
+      !workspaceName.trim() ||
+      !projectName.trim()
+    ) {
+      setFormError("Os nomes devem conter pelo menos um caractere.");
+      return;
+    }
+
+    setFormError("");
     const workspaceId = createId("workspace") as `workspace-${number}`;
     const projectId = createId("project") as `project-${number}`;
-    const statuses: Status[] = formData.goal.columns.map((name) => ({
+    const statuses: Status[] = columns.map((name) => ({
       id: createId("status") as `status-${number}`,
-      workspaceId: workspaceId,
-      projectId: projectId,
+      workspaceId,
+      projectId,
       type: "status",
       title: name,
-      tasks: [] as string[],
+      tasks: [],
       color: "gray",
     }));
     const project: Project = {
       id: projectId,
       type: "project",
-      workspaceId: workspaceId,
-      title: formData.goal.title,
-      tasks: [] as string[],
-      statuses: statuses.map((col) => col.id),
+      workspaceId,
+      title: projectName.trim(),
+      color: "#9CA3AF",
+      tasks: [],
+      statuses: statuses.map((status) => status.id),
     };
-    const workspace = {
+
+    build({
       id: workspaceId,
-      title: formData.workspace.name,
-      tasks: [] as Task[],
-      statuses: statuses,
-      projects: [project] as Project[],
-    };
-    build(workspace);
-    navigate(`/${workspace.id}/overview`);
+      title: workspaceName.trim(),
+      tasks: [],
+      statuses,
+      projects: [project],
+    });
+    navigate(`/app/${workspaceId}/board/overview`);
   }
+
   return (
-    <Modal
-      title="Build you Workspace"
-      footer={
-        <button className="border p-1 rounded-md bg-gray-1">Submit</button>
-      }
-    >
-      <Form onSubmit={(event) => handleSubmit(event)}>
-        <InputText
-          className="flex flex-col gap-1 mb-2"
-          inputClass="border border-gray-3 rounded-md"
-          id="workspace-name"
-          label="Your workspace name"
-          placeholder="Workspace Name"
-          onChange={(event) =>
-            setFormData({
-              ...formData,
-              workspace: { ...formData.workspace, name: event.target.value },
-            })
-          }
-        />
-        <hr />
-        <h2>Set your goal</h2>
-        <InputText
-          className="flex flex-col gap-1"
-          inputClass="border border-gray-3 rounded-md"
-          id="goal-name"
-          label="Tell us your goal or project you will work on"
-          placeholder="Project name"
-          onChange={(event) =>
-            setFormData({
-              ...formData,
-              goal: { ...formData.goal, title: event.target.value },
-            })
-          }
-        />
-        <InputText
-          className="flex flex-col gap-1"
-          inputClass="border border-gray-3 rounded-md"
-          id="status-name"
-          label="Name steps to finish your goal"
-          placeholder="Columns"
-          onChange={(event) =>
-            setFormData({
-              ...formData,
-              goal: { ...formData.goal, newColumn: event.target.value },
-            })
-          }
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setFormData({
-              ...formData,
-              goal: {
-                ...formData.goal,
-                newColumn: "",
-                columns: [...formData.goal.columns, formData.goal.newColumn],
-              },
-            });
-          }}
-        >
-          Adiciona
-        </button>
-        <div>
-          {formData.goal.columns.map((column) => (
-            <div key={column}>
-              <p>{column}</p>
-            </div>
-          ))}
+    <Form autoExecuteValidation onSubmit={handleSubmit}>
+      <Modal
+        title="Criar workspace"
+        footer={
+          <Button type="submit" variant="primary">
+            Criar workspace
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {formError && (
+            <p className="text-sm text-danger" role="alert">
+              {formError}
+            </p>
+          )}
+          <InputText
+            name="workspaceName"
+            label="Nome do workspace"
+            placeholder="Ex.: Marketing"
+            required
+            fieldValidation={(value) =>
+              typeof value === "string" && value.trim()
+                ? true
+                : "Informe um nome para o workspace."
+            }
+          />
+          <hr className="border-border" />
+          <InputText
+            name="projectName"
+            label="Nome do projeto"
+            placeholder="Ex.: Campanha de lançamento"
+            required
+            fieldValidation={(value) =>
+              typeof value === "string" && value.trim()
+                ? true
+                : "Informe um nome para o projeto."
+            }
+          />
+          <div className="flex flex-col gap-2">
+            <InputText
+              name="newColumn"
+              label="Etapas do projeto"
+              placeholder="Adicionar etapa"
+            />
+            <Button
+              type="button"
+              variant="secundary"
+              className="self-start"
+              onClick={handleAddColumn}
+            >
+              Adicionar etapa
+            </Button>
+            <ul
+              className="flex flex-wrap gap-2"
+              aria-label="Etapas adicionadas"
+            >
+              {columns.map((column) => (
+                <li
+                  key={column}
+                  className="rounded-md bg-surface-secondary px-2 py-1 text-sm text-text-secondary"
+                >
+                  {column}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </Form>
-    </Modal>
+      </Modal>
+    </Form>
+  );
+}
+
+function BuildWorkspaceForm() {
+  return (
+    <FormProvider>
+      <BuildWorkspaceFormContent />
+    </FormProvider>
   );
 }
 

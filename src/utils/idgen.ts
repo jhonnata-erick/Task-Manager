@@ -1,10 +1,4 @@
-export default function createId(
-  type: "task" | "status" | "project" | "workspace",
-):
-  | `task-${number}`
-  | `status-${number}`
-  | `project-${number}`
-  | `workspace-${number}` {
+export default function createId<T extends string>(type: T): `${T}-${number}` {
   const crypto = globalThis.crypto;
   const array = new Uint32Array(1);
   crypto.getRandomValues(array);

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { OverlayTrigger } from "../../../components/ui/overlay/OverlayTrigger";
 import { OverlayProvider } from "../../../components/ui/overlay/OverlayProvider";
 import OverlayContent from "../../../components/ui/overlay/OverlayContent";
-import { CreateTaskForm } from "../../tasks/components/CreateTaskForm";
+import { CreateTask } from "../../tasks/components/CreateTask";
 
 interface KanbanBoardProperties {
   tasks: Task[];
@@ -57,7 +57,7 @@ const KanbanBoard = ({ tasks, columns }: KanbanBoardProperties) => {
               <Plus size={18} />
             </OverlayTrigger>
             <OverlayContent id="createTaskForm" darkerBg>
-              <CreateTaskForm />
+              <CreateTask />
             </OverlayContent>
           </OverlayProvider>
         </div>
@@ -67,6 +67,7 @@ const KanbanBoard = ({ tasks, columns }: KanbanBoardProperties) => {
         className="flex flex-1 gap-3 p-4 overflow-x-auto scrollbar-thin"
       >
         {columns.map((column) => {
+          console.log(column);
           const columnTasks = column.tasks
             .map((task) => {
               return tasks.find((t) => t.id === task);

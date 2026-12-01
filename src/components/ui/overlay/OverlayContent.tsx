@@ -17,6 +17,7 @@ interface OverlayContentProperties extends DetailedHTMLProps<
   children?: ReactNode;
   darkerBg?: boolean;
   id: string;
+  closeOnClickInside?: boolean;
   preventsClickOutside?: boolean;
 }
 const overlayRoot = () => {
@@ -37,6 +38,7 @@ const OverlayContent = ({
   children,
   darkerBg = false,
   id,
+  closeOnClickInside,
   preventsClickOutside = false,
   ...properties
 }: OverlayContentProperties) => {
@@ -140,7 +142,16 @@ const OverlayContent = ({
       id={`${id + "-"}clickout-area`}
       className={`z-1001 flex flex-1 fixed inset-0 ${darkerBg ? "bg-black/50" : ""} ${preventsClickOutside && closeOn !== "clickout" ? "pointer-events-none" : "pointer-events-auto"}`}
     >
-      <div style={styles} id={id} {...properties}>
+      <div
+        onClick={() => {
+          if (closeOnClickInside) {
+            close();
+          }
+        }}
+        style={styles}
+        id={id}
+        {...properties}
+      >
         {children}
       </div>
     </div>,

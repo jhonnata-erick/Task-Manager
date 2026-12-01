@@ -121,12 +121,39 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
                   case "task": {
                     return {
                       ...ws,
+                      statuses: ws.statuses.map((status) => {
+                        if (status.id === object.statusId) {
+                          return {
+                            ...status,
+                            tasks: [...status.tasks, object.id],
+                          };
+                        }
+                        return status;
+                      }),
                       tasks: [...ws.tasks, object],
+                      projects: ws.projects.map((project) => {
+                        if (project.id === object.projectId) {
+                          return {
+                            ...project,
+                            tasks: [...project.tasks, object.id],
+                          };
+                        }
+                        return project;
+                      }),
                     };
                   }
                   case "status": {
                     return {
                       ...ws,
+                      projects: ws.projects.map((project) => {
+                        if (project.id === object.projectId) {
+                          return {
+                            ...project,
+                            statuses: [...project.statuses, object.id],
+                          };
+                        }
+                        return project;
+                      }),
                       statuses: [...ws.statuses, object],
                     };
                   }
