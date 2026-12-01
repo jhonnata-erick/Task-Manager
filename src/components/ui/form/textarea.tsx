@@ -17,7 +17,7 @@ interface TextAreaProperties extends Omit<
   label?: string;
   validateOnBlur?: boolean;
   fieldValidation?: (
-    value?: string | number | readonly string[],
+    value: string | number | readonly string[],
   ) => true | string;
   resize?: boolean;
 }
@@ -37,12 +37,12 @@ export function TextArea({
   const textareaReference = useRef<HTMLTextAreaElement>(null);
   const initialValue = {
     label: label,
-    value: undefined,
+    value: "",
     fieldRef: textareaReference,
     hasFocused: false,
     focused: false,
     error: false,
-    errorMessage: undefined,
+    errorMessage: null,
     validation: fieldValidation,
   };
   if (!formData[name]) {
@@ -92,7 +92,7 @@ export function TextArea({
               focused: true,
               hasFocused: false,
               error: false,
-              errorMessage: undefined,
+              errorMessage: null,
             }));
           }}
           onBlur={(blurEvent) => {

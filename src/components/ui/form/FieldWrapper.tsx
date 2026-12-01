@@ -1,29 +1,26 @@
-import { ErrorMessage } from "./error";
-import { Label } from "./label";
+import { useFieldContext } from "./input/provider";
 
-interface FieldWrapperProperties {
-  id?: string;
-  children?: React.ReactNode;
-  label?: string;
-  error?: string;
-  className?: string;
-  labelClass?: string;
-  errorClass?: string;
-}
 export function FieldWrapper({
   id,
   children,
-  label,
-  error,
-  className,
-  labelClass,
-  errorClass,
 }: Readonly<FieldWrapperProperties>) {
+  const { fieldKey, fieldData } = useFieldContext();
   return (
-    <label className={className} htmlFor={id}>
-      <Label htmlFor={id} className={labelClass} label={label} />
+    <div className={`grid gap-1 ${fieldData.error ? "text-danger" : ""}`}>
+      {fieldData.label && (
+        <label htmlFor={id || fieldKey + "Id"}>{fieldData.label}</label>
+      )}
       {children}
-      <ErrorMessage htmlFor={id} className={errorClass} errorMessage={error} />
-    </label>
+      {fieldData.error && (
+        <label className="text-sm" htmlFor={id || fieldKey + "Id"}>
+          {fieldData.errorMessage}
+        </label>
+      )}
+    </div>
   );
+}
+interface FieldWrapperProperties {
+  className?: string;
+  children: React.ReactNode;
+  id?: string;
 }
