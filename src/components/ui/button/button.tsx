@@ -1,4 +1,4 @@
-interface ButtonProperties extends React.DetailedHTMLProps<
+export interface ButtonProperties extends React.DetailedHTMLProps<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   HTMLButtonElement
 > {

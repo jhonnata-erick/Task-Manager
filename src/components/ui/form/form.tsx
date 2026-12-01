@@ -1,5 +1,6 @@
 import type { DetailedHTMLProps, FormHTMLAttributes, SubmitEvent } from "react";
-import { useFormContext, type FieldProperties } from "./formProvider";
+import { useFormContext } from "./formProvider";
+import type { FieldProperties } from "../../../types/formTypes";
 
 interface FormProperties extends Omit<
   DetailedHTMLProps<FormHTMLAttributes<HTMLFormElement>, HTMLFormElement>,
@@ -12,11 +13,12 @@ interface FormProperties extends Omit<
     validInputs: Record<
       string,
       | string
-      | ((value?: string | number | readonly string[]) => string | true)
+      | true
+      | ((value: string | number | readonly string[]) => string | true)
       | undefined
     >,
   ) => void;
-  executeValidation?: boolean;
+  autoExecuteValidation?: boolean;
 }
 export class InputError extends Error {
   field: string;
@@ -30,11 +32,12 @@ export class InputError extends Error {
 export const Form = ({
   children,
   onSubmit,
-  executeValidation,
+  autoExecuteValidation,
   ...properties
 }: Readonly<FormProperties>) => {
   const { formRef, formDataRef, setFormData } = useFormContext();
   const formData = formDataRef.current;
+  console.log(formData);
   return (
     <form
       {...properties}
@@ -44,7 +47,7 @@ export const Form = ({
           const validations = keyParsFormData.map((each) => {
             const key = each[0];
             const object = each[1];
-            if (!executeValidation) {
+            if (!autoExecuteValidation) {
               return [key, object.validation];
             }
             const validation = object.validation

@@ -1,4 +1,5 @@
 import { createContext, use, useRef, type RefObject } from "react";
+import type { FieldProperties } from "../../../types/formTypes";
 
 interface FormContextInterface {
   formDataRef: RefObject<FormData>;
@@ -7,17 +8,6 @@ interface FormContextInterface {
 }
 
 export type FormData = Record<string, FieldProperties>;
-
-export interface FieldProperties {
-  label?: string;
-  value: string | number | readonly string[] | undefined;
-  fieldRef: RefObject<HTMLTextAreaElement | null>;
-  hasFocused: boolean;
-  focused: boolean;
-  error: boolean;
-  errorMessage: string | undefined;
-  validation?: (value?: string | number | readonly string[]) => true | string;
-}
 
 const FormContext = createContext<FormContextInterface | null>(null);
 
