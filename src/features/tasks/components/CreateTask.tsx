@@ -18,57 +18,50 @@ export const CreateTask = () => {
   const priorities = useWorkspaceStore((s) => s.priorities);
   const statuses = useWorkspaceStore((s) => s.statuses);
   const workspaceId = useWorkspaceStore((s) => s.id);
-  const setTask = useWorkspaceStore((s) => s.application.setTask);
+  const setTasks = useWorkspaceStore((s) => s.application.setTasks);
   const { close } = useOverlayContext();
   return (
-    <FormProvider>
-      <Form
-        autoExecuteValidation
-        onSubmit={(submitEvent, formData, validInputs) => {
-          submitEvent.preventDefault();
-          const valid_inputs = Object.entries(validInputs);
-          if (
-            !valid_inputs.every(
-              (pars) => pars[1] === true || pars[1] === undefined,
-            )
-          ) {
-            close();
-            return;
-          }
-          console.log(formData);
-          const title = formData["title"].value as string;
-          const statusId = formData["status"].value as string;
-          const projectId = formData["projectId"].value as string;
-          const priority = JSON.parse(
-            formData["priority"].value as string,
-          ) as Priority;
-          const description = formData["description"].value as string;
-          const dueDate = formData["dueDate"].value as string;
+    <Modal title="Create Task">
+      <FormProvider>
+        <Form
+          autoExecuteValidation
+          onSubmit={(submitEvent, formData, validInputs) => {
+            submitEvent.preventDefault();
+            const valid_inputs = Object.entries(validInputs);
+            if (
+              !valid_inputs.every(
+                (pars) => pars[1] === true || pars[1] === undefined,
+              )
+            ) {
+              close();
+              return;
+            }
+            console.log(formData);
+            const title = formData["title"].value as string;
+            const statusId = formData["status"].value as string;
+            const projectId = formData["projectId"].value as string;
+            const priority = JSON.parse(
+              formData["priority"].value as string,
+            ) as Priority;
+            const description = formData["description"].value as string;
+            const dueDate = formData["dueDate"].value as string;
 
-          const id = createId("task");
-          const task: Task = {
-            id: id,
-            type: "task",
-            title: title,
-            statusId: statusId,
-            workspaceId: workspaceId,
-            projectId: projectId,
-            createdAt: new Date().toISOString(),
-            dueDate: dueDate,
-            priority: priority,
-            description: description.trim(),
-          };
-          setTask(task);
-          close();
-        }}
-      >
-        <Modal
-          title="Create Task"
-          footer={
-            <Button type="submit" variant="primary">
-              Create Task
-            </Button>
-          }
+            const id = createId("task");
+            const task: Task = {
+              id: id,
+              type: "task",
+              title: title,
+              statusId: statusId,
+              workspaceId: workspaceId,
+              projectId: projectId,
+              createdAt: new Date().toISOString(),
+              dueDate: dueDate,
+              priority: priority,
+              description: description.trim(),
+            };
+            setTasks((tasks) => [...tasks, task]);
+            close();
+          }}
         >
           <div className="flex flex-col gap-2">
             <InputText
@@ -131,15 +124,12 @@ export const CreateTask = () => {
                       {priorities[0].title}
                     </div>
                   }
-                  defaultValue={priorities[0].title}
+                  defaultValue={JSON.stringify(priorities[0])}
                 >
                   {priorities.map((priority) => (
                     <Option
                       key={priority.title}
-                      value={JSON.stringify({
-                        title: priority.title,
-                        color: priority.color,
-                      })}
+                      value={JSON.stringify(priority)}
                       className="flex w-full gap-1 px-1.5 py-1 items-center rounded-sm hover:bg-surface-tertiary"
                     >
                       <Flag size={18} fill={priority.color} />
@@ -184,8 +174,13 @@ export const CreateTask = () => {
               </FieldProvider>
             </div>
           </div>
-        </Modal>
-      </Form>
-    </FormProvider>
+          <div>
+            <Button type="submit" variant="primary">
+              Create Task
+            </Button>
+          </div>
+        </Form>
+      </FormProvider>
+    </Modal>
   );
 };

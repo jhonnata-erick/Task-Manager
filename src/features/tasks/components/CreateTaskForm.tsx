@@ -1,5 +1,5 @@
 import { Calendar, ChevronDown, Flag, ListTodo } from "lucide-react";
-import Modal from "../../../components/ui/modal/Modal";
+import { Modal } from "../../../components/ui/modal/Modal";
 import { useReducer } from "react";
 import useWorkspaceStore from "../../../store/useWorkspaceStore";
 import type { Priority } from "../../../types/workspace";

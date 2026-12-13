@@ -19,20 +19,33 @@ export const Kanban = () => {
 
   const project = projects.find((project) => project.id === id);
 
-  if (!project) return <KanbanBoard tasks={taskList} columns={statusList} />;
+  const taskMap = new Map(taskList.map((task) => [task.id, task]));
+
+  if (!project) {
+    const kanbanTree = statusList.map((column) => ({
+      ...column,
+      tasks: column.tasks
+        .map((taskId) => taskMap.get(taskId as `task-${number}`))
+        .filter((task): task is NonNullable<typeof task> => task !== undefined),
+    }));
+    return <KanbanBoard kanbanTree={kanbanTree} />;
+  }
 
   const tasks = project.tasks
-    .map((task) => {
-      return taskList.find((wstl) => wstl.id === task);
-    })
-    .filter((t) => t !== undefined);
-  const statuses = project.statuses
-    .map((status) => {
-      return statusList.find((s) => s.id === status);
-    })
-    .filter((t) => t !== undefined);
+    .map((taskId) => taskMap.get(taskId as `task-${number}`))
+    .filter((task): task is NonNullable<typeof task> => task !== undefined);
 
-  return <KanbanBoard tasks={tasks} columns={statuses} />;
+  const kanbanTree = project.statuses
+    .flatMap((statusId) => {
+      const column = statusList.find((column) => column.id === statusId);
+      return column || [];
+    })
+    .map((column) => ({
+      ...column,
+      tasks: tasks,
+    }));
+
+  return <KanbanBoard kanbanTree={kanbanTree} />;
 };
 
 function isIdValid(id: string | undefined) {

@@ -36,14 +36,12 @@ export const Form = ({
   ...properties
 }: Readonly<FormProperties>) => {
   const { formRef, formDataRef, setFormData } = useFormContext();
-  const formData = formDataRef.current;
-  console.log(formData);
   return (
     <form
       {...properties}
       onSubmit={(submitEvent) => {
         if (onSubmit) {
-          const keyParsFormData = Object.entries(formData);
+          const keyParsFormData = Object.entries(formDataRef.current);
           const validations = keyParsFormData.map((each) => {
             const key = each[0];
             const object = each[1];
@@ -56,9 +54,9 @@ export const Form = ({
 
             if (typeof validation === "string") {
               setFormData({
-                ...formData,
+                ...formDataRef.current,
                 [key]: {
-                  ...formData[key],
+                  ...formDataRef.current[key],
                   error: true,
                   errorMessage: validation,
                 },
@@ -72,7 +70,7 @@ export const Form = ({
             | ((value?: string | number | readonly string[]) => string | true)
             | undefined
           > = Object.fromEntries(validations);
-          onSubmit(submitEvent, formData, validationsObject);
+          onSubmit(submitEvent, formDataRef.current, validationsObject);
         }
       }}
       ref={formRef}

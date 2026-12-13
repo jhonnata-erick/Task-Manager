@@ -1,13 +1,28 @@
 import { Calendar, Flag } from "lucide-react";
 import type { Task } from "../../../types/workspace";
+import { useSortable } from "@dnd-kit/react/sortable";
 
 interface TaskonKanbanProperties {
   task: Task;
+  column?: string;
+  index?: number;
 }
 
-const TaskonKanban = ({ task }: TaskonKanbanProperties) => {
+const TaskonKanban = ({ task, column, index }: TaskonKanbanProperties) => {
+  const { ref, isDragging } = useSortable({
+    id: task.id,
+    index: index || 0,
+    type: "task",
+    accept: "task",
+    group: column || task.statusId,
+  });
   return (
-    <div className="grid gap-2 p-3 bg-surface rounded-xl border border-border">
+    <div
+      ref={ref}
+      id={task.id}
+      className="grid gap-2 p-3 bg-surface rounded-xl border border-border"
+      data-dragging={isDragging}
+    >
       <p>{task.title}</p>
       <p>{task.description || ""}</p>
       <div className="flex gap-2 items-center">
@@ -15,7 +30,7 @@ const TaskonKanban = ({ task }: TaskonKanbanProperties) => {
         <p>{task.dueDate?.split("T", 1) || "-"}</p>
       </div>
       <div className="flex gap-2 items-center">
-        <Flag size={18} />
+        <Flag size={18} fill={task.priority.color} />
         <p>{task.priority.title || "-"}</p>
       </div>
     </div>

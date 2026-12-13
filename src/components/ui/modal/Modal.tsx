@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 interface ModalProperties {
   title: string;
   children: React.ReactNode;
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
 }
 export function Modal({ title, children, footer }: Readonly<ModalProperties>) {
   return (

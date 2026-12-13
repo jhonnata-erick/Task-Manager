@@ -1,46 +1,33 @@
 import { Plus } from "lucide-react";
-import type { Status, Task } from "../../../types/workspace";
+import type { Task } from "../../../types/workspace";
 import KanbanColumn from "./KanbanColumn";
 import { useEffect } from "react";
 import { OverlayTrigger } from "../../../components/ui/overlay/OverlayTrigger";
 import { OverlayProvider } from "../../../components/ui/overlay/OverlayProvider";
 import OverlayContent from "../../../components/ui/overlay/OverlayContent";
 import { CreateTask } from "../../tasks/components/CreateTask";
+import { dragToScroll } from "../../../utils/dragToScrollEffect";
+import { DragDropProvider } from "@dnd-kit/react";
+import useWorkspaceStore from "../../../store/useWorkspaceStore";
+import { isSortable } from "@dnd-kit/react/sortable";
 
 interface KanbanBoardProperties {
-  tasks: Task[];
-  columns: Status[];
+  kanbanTree: {
+    tasks: Task[];
+    id: `status-${number}`;
+    workspaceId: `workspace-${number}`;
+    projectId: `project-${number}`;
+    type: "status";
+    title: string;
+    color: string;
+  }[];
 }
 
-const KanbanBoard = ({ tasks, columns }: KanbanBoardProperties) => {
-  useEffect(() => {
-    const container: HTMLDivElement =
-      document.querySelector("#scroll-on-drag")!;
-    let isDown = false;
-    const handleClickUp = () => {
-      if (!isDown) return;
-      isDown = false;
-    };
-    const handleClickDown = (event: MouseEvent) => {
-      event.preventDefault();
-      isDown = true;
-    };
-    const handleMouseMove = (event: MouseEvent) => {
-      if (!isDown) return;
-      event.preventDefault();
-      const walkLeft =
-        event.movementX < 0 ? Math.abs(event.movementX) : -event.movementX;
-      container.scrollBy({ left: walkLeft });
-    };
-    container.addEventListener("mousemove", handleMouseMove);
-    container.addEventListener("mousedown", handleClickDown);
-    container.addEventListener("mouseup", handleClickUp);
-    return () => {
-      container.removeEventListener("mousemove", handleMouseMove);
-      container.removeEventListener("mousedown", handleClickDown);
-      container.removeEventListener("mouseup", handleClickUp);
-    };
-  }, []);
+const KanbanBoard = ({ kanbanTree }: KanbanBoardProperties) => {
+  const setTasks = useWorkspaceStore((s) => s.application.setTasks);
+  const setStatuses = useWorkspaceStore((s) => s.application.setStatuses);
+
+  useEffect(dragToScroll, []);
 
   return (
     <div className="flex flex-col flex-1">
@@ -62,25 +49,85 @@ const KanbanBoard = ({ tasks, columns }: KanbanBoardProperties) => {
           </OverlayProvider>
         </div>
       </div>
-      <div
-        id="scroll-on-drag"
-        className="flex flex-1 gap-3 p-4 overflow-x-auto scrollbar-thin"
-      >
-        {columns.map((column) => {
-          console.log(column);
-          const columnTasks = column.tasks
-            .map((task) => {
-              return tasks.find((t) => t.id === task);
-            })
-            .filter((t) => t !== undefined);
-          return (
-            <KanbanColumn
-              key={column.title}
-              columnName={column.title}
-              tasks={columnTasks}
-            />
-          );
-        })}
+      <div className="scroll-on-drag flex flex-1 gap-3 p-4 overflow-x-auto scrollbar-thin">
+        <DragDropProvider
+          onBeforeDragStart={() => {
+            // Optionally prevent dragging
+          }}
+          onDragOver={(event) => {
+            const { operation } = event;
+            const { source, target } = operation;
+            if (!source?.id && !target?.id) return;
+            if (source?.type === "column") return;
+            if (isSortable(source)) {
+              const { initialIndex, index, initialGroup, group } = source;
+              if (initialGroup == null || group == null) return;
+              setStatuses((statuses) => {
+                if (initialGroup === group) {
+                  const groupTasks = kanbanTree.find(
+                    (item) => item.id === group,
+                  )!.tasks;
+                  const [removedTask] = groupTasks.splice(initialIndex, 1);
+                  groupTasks.splice(index, 0, removedTask);
+                  return statuses.map((status) =>
+                    status.id === group
+                      ? {
+                          ...status,
+                          tasks: groupTasks.map((task) => task.id),
+                        }
+                      : status,
+                  );
+                }
+                console.log(group);
+                const sourceTasks = kanbanTree.find(
+                  (item) => item.id === initialGroup,
+                )!.tasks;
+                const targetTasks = kanbanTree.find(
+                  (item) => item.id === group,
+                )!.tasks;
+                const [removedTask] = {
+                  ...sourceTasks.splice(initialIndex, 1),
+                  statusId: group,
+                };
+                targetTasks.splice(index, 0, removedTask);
+                setTasks((tasks) =>
+                  tasks.map((task) =>
+                    task.id === removedTask.id ? removedTask : task,
+                  ),
+                );
+                return statuses.map((status) => {
+                  if (status.id === initialGroup) {
+                    return {
+                      ...status,
+                      tasks: sourceTasks.map((task) => task.id),
+                    };
+                  } else if (status.id === group) {
+                    return {
+                      ...status,
+                      tasks: targetTasks.map((task) => task.id),
+                    };
+                  } else return status;
+                });
+              });
+            }
+          }}
+          onDragStart={({ operation }) => {
+            console.log("Started dragging", operation.source?.id);
+          }}
+          onDragEnd={() => {}}
+        >
+          {kanbanTree.map((column, index) => {
+            return (
+              <KanbanColumn
+                key={column.id}
+                id={column.id}
+                columnName={column.title}
+                index={index}
+                tasks={column.tasks}
+              />
+            );
+          })}
+        </DragDropProvider>
       </div>
     </div>
   );

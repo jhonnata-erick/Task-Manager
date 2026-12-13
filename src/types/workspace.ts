@@ -35,27 +35,13 @@ export interface WorkspaceStore {
       projects: Project[];
     }) => void;
     setWorkspaceData: (id: string) => void;
-    setProject: (project: Project) => void;
-    setTask: (task: Task) => void;
-    setStatuses: (status: Status) => void;
-    deleteProject: (id: `project-${number}`) => void;
-    deleteStatus: (id: `status-${number}`) => void;
-    deleteTask: (id: `task-${number}`) => void;
+    setProjects: (projects: Project[] | setStateCallback<Project[]>) => void;
+    setTasks: (tasks: Task[] | setStateCallback<Task[]>) => void;
+    setStatuses: (statuses: Status[] | setStateCallback<Status[]>) => void;
   };
-  database: {
-    get: (id: string) => Workspace | null;
-    post: (object: Task | Status | Project | Workspace) => void;
-    put: (object: Task | Status | Project | Workspace) => void;
-    del: (
-      id:
-        | `task-${number}`
-        | `status-${number}`
-        | `project-${number}`
-        | `workspace-${number}`,
-      workspaceId?: `workspace-${number}`,
-    ) => void;
-  };
+  updateDb: (workspace?: Workspace) => void;
 }
+type setStateCallback<T> = (data: T) => T;
 
 export type createTaskArguments = {
   title: string;
@@ -66,7 +52,7 @@ export type createTaskArguments = {
   status: string;
 };
 export interface Workspace {
-  id: `workspace-${number}`;
+  id: string;
   type: "workspace";
   title: string;
   tasks: Task[];
