@@ -4,7 +4,8 @@ import {
   type DetailedHTMLProps,
   type TextareaHTMLAttributes,
 } from "react";
-import { useFormContext, type FieldProperties } from "./formProvider";
+import { useFormContext } from "./formProvider";
+import type { FieldProperties, fieldValue } from "../../../types/formTypes";
 
 interface TextAreaProperties extends Omit<
   DetailedHTMLProps<
@@ -16,9 +17,7 @@ interface TextAreaProperties extends Omit<
   name: string;
   label?: string;
   validateOnBlur?: boolean;
-  fieldValidation?: (
-    value: string | number | readonly string[],
-  ) => true | string;
+  fieldValidation?: (value: fieldValue) => true | string;
   resize?: boolean;
 }
 export function TextArea({
@@ -35,7 +34,7 @@ export function TextArea({
   const { formDataRef, setFormData } = useFormContext();
   const formData = formDataRef.current;
   const textareaReference = useRef<HTMLTextAreaElement>(null);
-  const initialValue = {
+  const initialValue: FieldProperties = {
     label: label,
     value: "",
     fieldRef: textareaReference,

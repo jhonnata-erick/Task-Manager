@@ -3,7 +3,7 @@ import type { DetailedHTMLProps, InputHTMLAttributes, RefObject } from "react";
 export interface FieldProperties {
   label?: string;
   value: fieldValue;
-  files: FileList | null;
+  files?: FileList | null;
   fieldRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
   hasFocused: boolean;
   focused: boolean;

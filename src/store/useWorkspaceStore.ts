@@ -64,9 +64,10 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       const { updateDb } = get();
 
       if (typeof tasks === "function") {
-        const newTasks = tasks(taskList);
+        const newTasks: Task[] = tasks(taskList);
         set({ tasks: newTasks });
-      } else set({ tasks: tasks as Task[] });
+        set({});
+      } else throw new Error(`${tasks} is not a valid callback for setTasks`);
 
       updateDb();
     },
