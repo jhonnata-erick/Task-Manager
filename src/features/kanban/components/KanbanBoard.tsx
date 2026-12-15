@@ -20,9 +20,10 @@ interface KanbanBoardProperties {
     title: string;
     color: string;
   }[];
+  boardName: string;
 }
 
-const KanbanBoard = ({ kanbanTree }: KanbanBoardProperties) => {
+const KanbanBoard = ({ kanbanTree, boardName }: KanbanBoardProperties) => {
   const setStatuses = useWorkspaceStore((s) => s.application.setStatuses);
 
   useEffect(dragToScroll, []);
@@ -30,12 +31,8 @@ const KanbanBoard = ({ kanbanTree }: KanbanBoardProperties) => {
   return (
     <div className="flex flex-col flex-1">
       <div className="flex items-center p-2 justify-between">
-        <div>BOARD NAME</div>
+        <div>{boardName}</div>
         <div className="flex gap-2">
-          <button className="px-1 py-0.5 flex items-center gap-0.5 bg-surface-secondary rounded-lg border border-border">
-            <p>Add new column</p>
-            <Plus size={18} />
-          </button>
           <OverlayProvider closeOn="clickout">
             <OverlayTrigger className="px-1 py-0.5 flex items-center gap-0.5 bg-primary rounded-lg">
               <p>Add new task</p>

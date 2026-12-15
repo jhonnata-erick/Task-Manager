@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 import useWorkspaceStore from "../../store/useWorkspaceStore";
-import KanbanBoard from "./render/KanbanBoard";
+import KanbanBoard from "./components/KanbanBoard";
 import {
   projectIdSchema,
   type Project,
@@ -14,6 +14,7 @@ export const Kanban = () => {
   const projects = useWorkspaceStore((workspace) => workspace.projects);
   const taskList = useWorkspaceStore((workspace) => workspace.tasks);
   const statusList = useWorkspaceStore((workspace) => workspace.statuses);
+  const workspaceTitle = useWorkspaceStore((workspace) => workspace.title);
 
   const idParseResult = projectIdSchema.safeParse(projectId);
   const id = idParseResult.data;
@@ -21,10 +22,15 @@ export const Kanban = () => {
 
   if (!project) {
     const kanban = buildGlobalKanban({ statusList, taskList });
-    return <KanbanBoard kanbanTree={kanban} />;
+    return <KanbanBoard kanbanTree={kanban} boardName={workspaceTitle} />;
   }
   const kanban = buildKanbanFromProject({ project, statusList, taskList });
-  return <KanbanBoard kanbanTree={kanban} />;
+  return (
+    <KanbanBoard
+      kanbanTree={kanban}
+      boardName={`${workspaceTitle}/${project.title}`}
+    />
+  );
 };
 
 function buildGlobalKanban({
