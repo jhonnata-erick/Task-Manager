@@ -23,7 +23,6 @@ interface KanbanBoardProperties {
 }
 
 const KanbanBoard = ({ kanbanTree }: KanbanBoardProperties) => {
-  const setTasks = useWorkspaceStore((s) => s.application.setTasks);
   const setStatuses = useWorkspaceStore((s) => s.application.setStatuses);
 
   useEffect(dragToScroll, []);
@@ -60,44 +59,15 @@ const KanbanBoard = ({ kanbanTree }: KanbanBoardProperties) => {
             if (source?.type === "task" && isSortable(source)) {
               setStatuses((statuses) => {
                 if (canceled) return statuses;
-                if (source.group === target.id) {
-                  const column = statuses.find(
-                    (status) => status.id === source.group,
-                  );
-                  if (!column) return statuses;
-                  const { initialIndex, index } = source;
-                  const sourceTasks = column.tasks;
-                  const [moved] = sourceTasks.splice(initialIndex, 1);
-                  sourceTasks.splice(index, 0, moved);
-                  return statuses.map((status) => {
-                    if (status.id === column.id)
-                      return { ...status, tasks: sourceTasks };
-                    return status;
-                  });
-                } else {
-                  const { initialIndex, index, initialGroup } = source;
-                  if (!initialGroup) return statuses;
-                  const initialColumn = statuses.find(
-                    (status) => status.id === initialGroup,
-                  );
-                  const targetColumn = statuses.find(
-                    (status) =>
-                      status.id ===
-                      (String(target.id).includes("status") ? target.id : ""),
-                  );
-                  if (!initialColumn || !targetColumn) return statuses;
-                  const sourceTasks = initialColumn.tasks;
-                  const targetTasks = targetColumn.tasks;
-                  const [moved] = sourceTasks.splice(initialIndex, 1);
-                  targetTasks.splice(index, 0, moved);
-                  return statuses.map((status) => {
-                    if (status.id === initialColumn.id)
-                      return { ...status, tasks: sourceTasks };
-                    else if (status.id === targetColumn.id)
-                      return { ...status, tasks: targetTasks };
-                    else return status;
-                  });
-                }
+                const items = Object.fromEntries(
+                  statuses.map((status) => [status.id, status.tasks]),
+                );
+                const newItemsPars = move(items, event);
+                const newStatuses = statuses.map((status) => ({
+                  ...status,
+                  tasks: newItemsPars[status.id],
+                }));
+                return newStatuses;
               });
             }
           }}
