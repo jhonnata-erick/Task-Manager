@@ -1,54 +1,64 @@
 import { useParams } from "react-router";
-import { useEffect } from "react";
 import useWorkspaceStore from "../../store/useWorkspaceStore";
 import KanbanBoard from "./render/KanbanBoard";
+import {
+  projectIdSchema,
+  type Project,
+  type StatusesArray,
+  type TasksArray,
+} from "../../types/workspace";
 
 export const Kanban = () => {
   const { projectId } = useParams<{ projectId: string }>();
-  const id = isIdValid(projectId) ? projectId : null;
-
-  useEffect(() => {
-    if (!(projectId && isIdValid(projectId))) {
-      return;
-    }
-  }, [projectId]);
 
   const projects = useWorkspaceStore((workspace) => workspace.projects);
   const taskList = useWorkspaceStore((workspace) => workspace.tasks);
   const statusList = useWorkspaceStore((workspace) => workspace.statuses);
 
-  const project = projects.find((project) => project.id === id);
-
-  const taskMap = new Map(taskList.map((task) => [task.id, task]));
+  const idParseResult = projectIdSchema.safeParse(projectId);
+  const id = idParseResult.data;
+  const project = id ? projects[id] : undefined;
 
   if (!project) {
-    const kanbanTree = statusList.map((column) => ({
-      ...column,
-      tasks: column.tasks
-        .map((taskId) => taskMap.get(taskId as `task-${number}`))
-        .filter((task): task is NonNullable<typeof task> => task !== undefined),
-    }));
-    return <KanbanBoard kanbanTree={kanbanTree} />;
+    const kanban = buildGlobalKanban({ statusList, taskList });
+    return <KanbanBoard kanbanTree={kanban} />;
   }
-
-  const tasks = project.tasks
-    .map((taskId) => taskMap.get(taskId as `task-${number}`))
-    .filter((task): task is NonNullable<typeof task> => task !== undefined);
-
-  const kanbanTree = project.statuses
-    .flatMap((statusId) => {
-      const column = statusList.find((column) => column.id === statusId);
-      return column || [];
-    })
-    .map((column) => ({
-      ...column,
-      tasks: tasks,
-    }));
-
-  return <KanbanBoard kanbanTree={kanbanTree} />;
+  const kanban = buildKanbanFromProject({ project, statusList, taskList });
+  return <KanbanBoard kanbanTree={kanban} />;
 };
 
-function isIdValid(id: string | undefined) {
-  const regex = /^project-(\d+)$/;
-  return regex.test(id || "");
+function buildGlobalKanban({
+  statusList,
+  taskList,
+}: {
+  statusList: StatusesArray;
+  taskList: TasksArray;
+}) {
+  return statusList.map((column) => ({
+    ...column,
+    tasks: column.tasks
+      .map((taskId) => taskList.find((task) => task.id === taskId))
+      .filter((task): task is NonNullable<typeof task> => task !== undefined),
+  }));
+}
+
+function buildKanbanFromProject({
+  project,
+  statusList,
+  taskList,
+}: {
+  project: Project;
+  statusList: StatusesArray;
+  taskList: TasksArray;
+}) {
+  const tasks = Object.values(taskList).filter((task) =>
+    project.tasks.includes(task.id),
+  );
+  const statuses = Object.values(statusList).filter((status) =>
+    project.statuses.includes(status.id),
+  );
+  return statuses.map((column) => ({
+    ...column,
+    tasks: tasks.filter((task) => column.tasks.includes(task.id)),
+  }));
 }

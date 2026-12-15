@@ -6,11 +6,11 @@ export default function App() {
     workspaceId: string;
   }>();
   if (!workspaceId) {
-    const database = getDBfromLocalStorage();
+    const database = Object.keys(getDBfromLocalStorage());
     return database.length === 0 ? (
       <Navigate to="/start" />
     ) : (
-      <Navigate to={`/app/${database[0].id}/board/overview`} relative="route" />
+      <Navigate to={`/app/${database[0]}/board/overview`} relative="route" />
     );
   }
 
