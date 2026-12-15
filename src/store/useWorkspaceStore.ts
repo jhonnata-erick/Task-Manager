@@ -1,19 +1,22 @@
 import { create } from "zustand";
-import type {
-  Project,
-  Status,
-  Task,
-  Workspace,
-  WorkspaceStore,
+import {
+  projectsRecordSchema,
+  statusesArraySchema,
+  tasksArraySchema,
+  workspaceSchema,
+  type Database,
+  type Workspace,
+  type WorkspaceStore,
 } from "../types/workspace";
 import getDBfromLocalStorage from "../utils/GetDatabase";
+import z from "zod";
 
 const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   id: "",
   title: "",
   tasks: [],
   statuses: [],
-  projects: [],
+  projects: {},
   priorities: [
     { title: "None", color: "#9CA3AF" },
     { title: "Low", color: "#3B82F6" },
@@ -31,83 +34,115 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         statuses: statuses,
         projects: projects,
       };
-      get().updateDb(workspace);
+      try {
+        const validWorkspace = workspaceSchema.parse(workspace);
+        get().updateDb(validWorkspace);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          console.error(error.issues);
+        }
+      }
     },
     setWorkspaceData: (id) => {
       const database = getDBfromLocalStorage();
-      const workspace = database.find((workspace) => workspace.id === id);
+      const workspace = database[id];
       if (workspace) {
-        set({
-          id: id,
-          title: workspace.title,
-          tasks: workspace.tasks,
-          statuses: workspace.statuses,
-          projects: workspace.projects,
-        });
+        try {
+          workspaceSchema.parse(workspace);
+          set({
+            id: id,
+            title: workspace.title,
+            tasks: workspace.tasks,
+            statuses: workspace.statuses,
+            projects: workspace.projects,
+          });
+        } catch (error) {
+          if (error instanceof z.ZodError) {
+            console.error(error.issues);
+          }
+        }
       } else {
         throw new Error("This workspace does not exist");
       }
     },
-    setProjects: (projects) => {
-      const projectList = get().projects;
+    setProjects: (callback) => {
+      const previousProjects = get().projects;
       const { updateDb } = get();
-
-      if (typeof projects === "function") {
-        const newProjects = projects(projectList);
+      try {
+        const newProjects = projectsRecordSchema.parse(
+          callback(previousProjects),
+        );
         set({ projects: newProjects });
-      } else set({ projects: projects as Project[] });
-
-      updateDb();
+        updateDb();
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          console.error(error.issues);
+        }
+      }
     },
-    setTasks: (tasks) => {
-      const taskList = get().tasks;
+
+    setTasks: (callback) => {
+      const previousTasks = get().tasks;
       const { updateDb } = get();
-
-      if (typeof tasks === "function") {
-        const newTasks: Task[] = tasks(taskList);
-        set({ tasks: newTasks });
-        set({});
-      } else throw new Error(`${tasks} is not a valid callback for setTasks`);
-
-      updateDb();
+      try {
+        const newTasks = tasksArraySchema.parse(callback(previousTasks));
+        set({
+          tasks: newTasks,
+        });
+        updateDb();
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          console.error(error.issues);
+        }
+      }
     },
-    setStatuses: (statuses) => {
-      const statusList = get().statuses;
-      const { updateDb } = get();
-      if (typeof statuses === "function") {
-        const newStatuses = statuses(statusList);
-        set({ statuses: newStatuses });
-      } else set({ statuses: statuses as Status[] });
 
-      updateDb();
+    setStatuses: (callback) => {
+      const previousStatuses = get().statuses;
+      const { updateDb } = get();
+      try {
+        const newStatuses = statusesArraySchema.parse(
+          callback(previousStatuses),
+        );
+        set({
+          statuses: newStatuses,
+        });
+        updateDb();
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          console.error(error.issues);
+        }
+      }
     },
   },
 
   updateDb: (workspace) => {
     const database = getDBfromLocalStorage();
-    const { id, title } = get();
-    const tasks = get().tasks;
-    const statuses = get().statuses;
-    const projects = get().projects;
-    const currentWorkspace: Workspace = workspace || {
-      id,
-      title,
-      tasks,
-      statuses,
-      projects,
-      type: "workspace",
-    };
-    if (database.some((workspace) => workspace.id === id)) {
-      const newDatabase = database.map((workspace) =>
-        workspace.id === currentWorkspace.id ? currentWorkspace : workspace,
-      );
-      return localStorage.setItem("workspaces", JSON.stringify(newDatabase));
-    }
+    const { id, title, tasks, statuses, projects } = get();
 
-    localStorage.setItem(
-      "workspaces",
-      JSON.stringify([...database, currentWorkspace]),
-    );
+    try {
+      const currentWorkspace = workspaceSchema.parse(
+        workspace ?? {
+          id,
+          title,
+          tasks,
+          statuses,
+          projects,
+          type: "workspace",
+        },
+      );
+
+      const newDatabase: Database = {
+        ...database,
+        [currentWorkspace.id]: currentWorkspace,
+      };
+
+      localStorage.setItem("workspaces", JSON.stringify(newDatabase));
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error(error.issues);
+      }
+    }
   },
 }));
 
