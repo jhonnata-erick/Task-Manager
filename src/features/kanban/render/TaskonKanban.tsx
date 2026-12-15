@@ -4,17 +4,17 @@ import { useSortable } from "@dnd-kit/react/sortable";
 
 interface TaskonKanbanProperties {
   task: Task;
-  column?: string;
+  statusId: `status-${number}`;
   index?: number;
 }
 
-const TaskonKanban = ({ task, column, index }: TaskonKanbanProperties) => {
+const TaskonKanban = ({ task, statusId, index }: TaskonKanbanProperties) => {
   const { ref, isDragging } = useSortable({
     id: task.id,
     index: index || 0,
     type: "task",
     accept: "task",
-    group: column || task.statusId,
+    group: statusId,
   });
   return (
     <div

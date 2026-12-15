@@ -9,14 +9,13 @@ import { CreateTask } from "../../tasks/components/CreateTask";
 import { dragToScroll } from "../../../utils/dragToScrollEffect";
 import { DragDropProvider } from "@dnd-kit/react";
 import useWorkspaceStore from "../../../store/useWorkspaceStore";
+import { move } from "@dnd-kit/helpers";
 import { isSortable } from "@dnd-kit/react/sortable";
 
 interface KanbanBoardProperties {
   kanbanTree: {
     tasks: Task[];
     id: `status-${number}`;
-    workspaceId: `workspace-${number}`;
-    projectId: `project-${number}`;
     type: "status";
     title: string;
     color: string;
@@ -56,71 +55,65 @@ const KanbanBoard = ({ kanbanTree }: KanbanBoardProperties) => {
           }}
           onDragOver={(event) => {
             const { operation } = event;
-            const { source, target } = operation;
-            if (!source?.id && !target?.id) return;
-            if (source?.type === "column") return;
-            if (isSortable(source)) {
-              const { initialIndex, index, initialGroup, group } = source;
-              if (initialGroup == null || group == null) return;
+            const { source, target, canceled } = operation;
+            if (!source?.id || !target?.id) return;
+            if (source?.type === "task" && isSortable(source)) {
               setStatuses((statuses) => {
-                if (initialGroup === group) {
-                  const groupTasks = kanbanTree.find(
-                    (item) => item.id === group,
-                  )!.tasks;
-                  const [removedTask] = groupTasks.splice(initialIndex, 1);
-                  groupTasks.splice(index, 0, removedTask);
-                  return statuses.map((status) =>
-                    status.id === group
-                      ? {
-                          ...status,
-                          tasks: groupTasks.map((task) => task.id),
-                        }
-                      : status,
+                if (canceled) return statuses;
+                if (source.group === target.id) {
+                  const column = statuses.find(
+                    (status) => status.id === source.group,
                   );
+                  if (!column) return statuses;
+                  const { initialIndex, index } = source;
+                  const sourceTasks = column.tasks;
+                  const [moved] = sourceTasks.splice(initialIndex, 1);
+                  sourceTasks.splice(index, 0, moved);
+                  return statuses.map((status) => {
+                    if (status.id === column.id)
+                      return { ...status, tasks: sourceTasks };
+                    return status;
+                  });
+                } else {
+                  const { initialIndex, index, initialGroup } = source;
+                  if (!initialGroup) return statuses;
+                  const initialColumn = statuses.find(
+                    (status) => status.id === initialGroup,
+                  );
+                  const targetColumn = statuses.find(
+                    (status) =>
+                      status.id ===
+                      (String(target.id).includes("status") ? target.id : ""),
+                  );
+                  if (!initialColumn || !targetColumn) return statuses;
+                  const sourceTasks = initialColumn.tasks;
+                  const targetTasks = targetColumn.tasks;
+                  const [moved] = sourceTasks.splice(initialIndex, 1);
+                  targetTasks.splice(index, 0, moved);
+                  return statuses.map((status) => {
+                    if (status.id === initialColumn.id)
+                      return { ...status, tasks: sourceTasks };
+                    else if (status.id === targetColumn.id)
+                      return { ...status, tasks: targetTasks };
+                    else return status;
+                  });
                 }
-                console.log(group);
-                const sourceTasks = kanbanTree.find(
-                  (item) => item.id === initialGroup,
-                )!.tasks;
-                const targetTasks = kanbanTree.find(
-                  (item) => item.id === group,
-                )!.tasks;
-                const [removedTask] = {
-                  ...sourceTasks.splice(initialIndex, 1),
-                  statusId: group,
-                };
-                targetTasks.splice(index, 0, removedTask);
-                setTasks((tasks) =>
-                  tasks.map((task) =>
-                    task.id === removedTask.id ? removedTask : task,
-                  ),
-                );
-                return statuses.map((status) => {
-                  if (status.id === initialGroup) {
-                    return {
-                      ...status,
-                      tasks: sourceTasks.map((task) => task.id),
-                    };
-                  } else if (status.id === group) {
-                    return {
-                      ...status,
-                      tasks: targetTasks.map((task) => task.id),
-                    };
-                  } else return status;
-                });
               });
             }
           }}
-          onDragStart={({ operation }) => {
-            console.log("Started dragging", operation.source?.id);
+          onDragEnd={(event) => {
+            const { operation } = event;
+            const { source, target } = operation;
+            if (!source?.id || !target?.id) return;
+            if (source?.type === "column")
+              return setStatuses((statuses) => move(statuses, event));
           }}
-          onDragEnd={() => {}}
         >
           {kanbanTree.map((column, index) => {
             return (
               <KanbanColumn
                 key={column.id}
-                id={column.id}
+                columnId={column.id}
                 columnName={column.title}
                 index={index}
                 tasks={column.tasks}

@@ -3,26 +3,32 @@ import type { Task } from "../../../types/workspace";
 import TaskonKanban from "./TaskonKanban";
 import { CollisionPriority } from "@dnd-kit/abstract";
 import { useSortable } from "@dnd-kit/react/sortable";
+import { useDroppable } from "@dnd-kit/react";
 
 interface KanbanColumnProperties {
-  id: string;
+  columnId: `status-${number}`;
   columnName: string;
   tasks: Task[];
   index?: number;
 }
 
 const KanbanColumn = ({
-  id,
+  columnId,
   columnName,
   tasks,
   index,
 }: KanbanColumnProperties) => {
   const { ref } = useSortable({
-    id,
+    id: columnName,
     index: index || 0,
     type: "column",
-    accept: ["task", "column"],
+    accept: ["column"],
     collisionPriority: CollisionPriority.Low,
+  });
+  const { ref: droppableReference } = useDroppable({
+    id: columnId,
+    accept: "task",
+    collisionPriority: 3,
   });
   return (
     <div
@@ -37,13 +43,13 @@ const KanbanColumn = ({
           </div>
           <p className="text-gray-500 font-semibold">{tasks.length}</p>
         </div>
-        <div className="grid gap-3">
+        <div ref={droppableReference} className="grid gap-3">
           <div className="grid gap-3">
             {tasks.map((task, index) => (
               <TaskonKanban
                 key={task.id}
                 task={task}
-                column={id}
+                statusId={columnId}
                 index={index}
               />
             ))}
