@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet } from "react-router";
+import { createBrowserRouter } from "react-router";
 import OnlineWrapper from "./OnlineWrapper";
 import Start from "./routes/Start";
 import Offline from "./routes/Offline";
@@ -19,7 +19,7 @@ const router = createBrowserRouter([
         element: <Application />,
         children: [
           {
-            path: ":workspaceId",
+            path: ":projectId",
             element: <Workspace />,
             children: [
               {
@@ -29,12 +29,6 @@ const router = createBrowserRouter([
                   {
                     path: ":tab",
                     element: <TabManager />,
-                    children: [
-                      {
-                        path: ":projectId",
-                        element: <Outlet />,
-                      },
-                    ],
                   },
                 ],
               },

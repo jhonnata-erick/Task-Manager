@@ -1,22 +1,25 @@
 import { create } from "zustand";
 import {
-  projectsRecordSchema,
+  databaseSchema,
+  projectIdSchema,
+  projectSchema,
   statusesArraySchema,
   tasksArraySchema,
-  workspaceSchema,
-  type Database,
-  type Workspace,
+  userIdSchema,
+  type Project,
   type WorkspaceStore,
 } from "../types/workspace";
 import getDBfromLocalStorage from "../utils/GetDatabase";
 import z from "zod";
 
 const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
-  id: "",
+  userId: undefined,
+  projectId: undefined,
+  color: "",
+  workspaceName: "",
   title: "",
   tasks: [],
   statuses: [],
-  projects: {},
   priorities: [
     { title: "None", color: "#9CA3AF" },
     { title: "Low", color: "#3B82F6" },
@@ -25,17 +28,9 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     { title: "Urgent", color: "#EF4444" },
   ],
   application: {
-    buildWorkspace: ({ id, title, tasks, projects, statuses }) => {
-      const workspace: Workspace = {
-        id: id,
-        type: "workspace",
-        title: title,
-        tasks: tasks,
-        statuses: statuses,
-        projects: projects,
-      };
+    buildDatabase: (parameters) => {
       try {
-        const validWorkspace = workspaceSchema.parse(workspace);
+        const validWorkspace = databaseSchema.parse(parameters);
         get().updateDb(validWorkspace);
       } catch (error) {
         if (error instanceof z.ZodError) {
@@ -45,35 +40,23 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     },
     setWorkspaceData: (id) => {
       const database = getDBfromLocalStorage();
-      const workspace = database[id];
-      if (workspace) {
-        try {
-          workspaceSchema.parse(workspace);
-          set({
-            id: id,
-            title: workspace.title,
-            tasks: workspace.tasks,
-            statuses: workspace.statuses,
-            projects: workspace.projects,
-          });
-        } catch (error) {
-          if (error instanceof z.ZodError) {
-            console.error(error.issues);
-          }
-        }
-      } else {
-        throw new Error("This workspace does not exist");
+      if (!database) {
+        return;
       }
-    },
-    setProjects: (callback) => {
-      const previousProjects = get().projects;
-      const { updateDb } = get();
       try {
-        const newProjects = projectsRecordSchema.parse(
-          callback(previousProjects),
+        const projectId = projectIdSchema.parse(id);
+        const project: Project = projectSchema.parse(
+          database.projects[projectId],
         );
-        set({ projects: newProjects });
-        updateDb();
+        const userId = userIdSchema.parse(projectId.split("-p")[0]);
+        set({
+          userId: userId,
+          projectId: id,
+          workspaceName: database.workspaceName,
+          title: project.title,
+          tasks: project.tasks,
+          statuses: project.statuses,
+        });
       } catch (error) {
         if (error instanceof z.ZodError) {
           console.error(error.issues);
@@ -116,27 +99,33 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     },
   },
 
-  updateDb: (workspace) => {
-    const database = getDBfromLocalStorage();
-    const { id, title, tasks, statuses, projects } = get();
+  updateDb: (database_) => {
+    if (database_) {
+      localStorage.setItem("workspaces", JSON.stringify(database_));
+    }
+
+    const { projectId, color, title, tasks, statuses } = get();
 
     try {
-      const currentWorkspace = workspaceSchema.parse(
-        workspace ?? {
-          id,
-          title,
-          tasks,
-          statuses,
-          projects,
-          type: "workspace",
-        },
-      );
+      const database = databaseSchema.parse(getDBfromLocalStorage());
 
-      const newDatabase: Database = {
+      const currentProject = projectSchema.parse({
+        id: projectId,
+        color,
+        type: "project",
+        title,
+        tasks,
+        statuses,
+      });
+      const newDatabase = {
         ...database,
-        [currentWorkspace.id]: currentWorkspace,
+        projects: {
+          ...database.projects,
+          [currentProject.id]: currentProject,
+        },
       };
 
+      console.log(`salvo:`, currentProject);
       localStorage.setItem("workspaces", JSON.stringify(newDatabase));
     } catch (error) {
       if (error instanceof z.ZodError) {

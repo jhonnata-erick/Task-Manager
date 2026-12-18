@@ -17,7 +17,7 @@ import {
 interface KanbanBoardProperties {
   kanbanTree: {
     tasks: Task[];
-    id: `status-${number}`;
+    id: `s-${number}`;
     type: "status";
     title: string;
     color: string;

@@ -31,18 +31,28 @@ export type Priority = z.infer<typeof prioritySchema>;
 // ============================================================
 // ID helpers
 // ============================================================
-export const workspaceIdSchema = z.custom<`workspace-${number}`>(
-  (value) => typeof value === "string" && /^workspace-\d+$/.test(value),
+export const userIdSchema = z.custom<`u${string}${number}${string}`>(
+  (value) =>
+    typeof value === "string" && /^u[a-zA-Z]{3}\d{3}[a-zA-Z]$/.test(value),
 );
-export const projectIdSchema = z.custom<`project-${number}`>(
-  (value) => typeof value === "string" && /^project-\d+$/.test(value),
+export type UserId = z.infer<typeof userIdSchema>;
+
+export const projectIdSchema = z.custom<`${UserId}-p${number}`>(
+  (value) =>
+    typeof value === "string" &&
+    /^u[a-zA-Z]{3}\d{3}[a-zA-Z]-p\d{3}$/.test(value),
 );
-export const statusIdSchema = z.custom<`status-${number}`>(
-  (value) => typeof value === "string" && /^status-\d+$/.test(value),
+export type ProjectId = z.infer<typeof projectIdSchema>;
+
+export const statusIdSchema = z.custom<`s-${number}`>(
+  (value) => typeof value === "string" && /^s-\d{6}$/.test(value),
 );
-export const taskIdSchema = z.custom<`task-${number}`>(
-  (value) => typeof value === "string" && /^task-\d+$/.test(value),
+export type StatusId = z.infer<typeof statusIdSchema>;
+
+export const taskIdSchema = z.custom<`t-${number}`>(
+  (value) => typeof value === "string" && /^t-\d{6}$/.test(value),
 );
+export type TaskId = z.infer<typeof taskIdSchema>;
 
 // ============================================================
 // Task
@@ -60,6 +70,9 @@ export const taskSchema = z.object({
 });
 export type Task = z.infer<typeof taskSchema>;
 
+export const tasksArraySchema = z.array(taskSchema);
+export type TasksArray = z.infer<typeof tasksArraySchema>;
+
 // ============================================================
 // Status
 // ============================================================
@@ -72,6 +85,9 @@ export const statusSchema = z.object({
 });
 export type Status = z.infer<typeof statusSchema>;
 
+export const statusesArraySchema = z.array(statusSchema);
+export type StatusesArray = z.infer<typeof statusesArraySchema>;
+
 // ============================================================
 // Project
 // ============================================================
@@ -80,40 +96,23 @@ export const projectSchema = z.object({
   color: z.string(),
   type: z.literal("project"),
   title: z.string(),
-  tasks: z.array(taskIdSchema),
-  statuses: z.array(statusIdSchema),
+  tasks: tasksArraySchema,
+  statuses: statusesArraySchema,
 });
 export type Project = z.infer<typeof projectSchema>;
-
-// ============================================================
-// Record schemas (árvores indexadas pelo ID)
-// ============================================================
-export const tasksArraySchema = z.array(taskSchema);
-export type TasksArray = z.infer<typeof tasksArraySchema>;
-
-export const statusesArraySchema = z.array(statusSchema);
-export type StatusesArray = z.infer<typeof statusesArraySchema>;
 
 export const projectsRecordSchema = z.record(projectIdSchema, projectSchema);
 export type ProjectsRecord = z.infer<typeof projectsRecordSchema>;
 
 // ============================================================
-// Workspace
-// ============================================================
-export const workspaceSchema = z.object({
-  id: workspaceIdSchema,
-  type: z.literal("workspace"),
-  title: z.string(),
-  tasks: tasksArraySchema,
-  statuses: statusesArraySchema,
-  projects: projectsRecordSchema,
-});
-export type Workspace = z.infer<typeof workspaceSchema>;
-
-// ============================================================
 // Database
 // ============================================================
-export const databaseSchema = z.record(workspaceIdSchema, workspaceSchema);
+export const databaseSchema = z.object({
+  id: userIdSchema,
+  username: z.string(),
+  workspaceName: z.string(),
+  projects: projectsRecordSchema,
+});
 export type Database = z.infer<typeof databaseSchema>;
 
 // ============================================================
@@ -144,7 +143,7 @@ export type CheckItem = z.infer<typeof checkItemSchema>;
 // views
 // ============================================================
 export const viewsSchema = z.enum(["overview", "list", "kanban", "graph"]);
-export type views = z.infer<typeof viewsSchema>;
+export type boardViews = z.infer<typeof viewsSchema>;
 
 // ============================================================
 // setStateCallback helper
@@ -155,38 +154,24 @@ type SetStateCallback<T> = (data: T) => T;
 // WorkspaceStore
 // ============================================================
 export const workspaceStoreSchema = z.object({
-  id: z.custom<`workspace-${number}` | "">((value) => {
-    return (
-      typeof value === "string" &&
-      (/^workspace-\d+$/.test(value) || value === "")
-    );
-  }),
+  userId: userIdSchema.optional(),
+  projectId: projectIdSchema.optional(),
+  color: z.string(),
+  workspaceName: z.string(),
   title: z.string(),
   tasks: tasksArraySchema,
   statuses: statusesArraySchema,
-  projects: projectsRecordSchema,
   priorities: z.array(prioritySchema),
   application: z.object({
-    buildWorkspace:
-      z.custom<
-        (parameters: {
-          id: `workspace-${number}`;
-          title: string;
-          tasks: TasksArray;
-          statuses: StatusesArray;
-          projects: ProjectsRecord;
-        }) => void
-      >(),
+    buildDatabase: z.custom<(parameters: Database) => void>(),
 
-    setWorkspaceData: z.custom<(id: `workspace-${number}`) => void>(),
+    setWorkspaceData: z.custom<(id: ProjectId) => void>(),
 
-    setProjects:
-      z.custom<(callback: SetStateCallback<ProjectsRecord>) => void>(),
     setTasks: z.custom<(callback: SetStateCallback<TasksArray>) => void>(),
 
     setStatuses:
       z.custom<(callback: SetStateCallback<StatusesArray>) => void>(),
   }),
-  updateDb: z.custom<(workspace?: Workspace) => void>(),
+  updateDb: z.custom<(database?: Database) => void>(),
 });
 export type WorkspaceStore = z.infer<typeof workspaceStoreSchema>;

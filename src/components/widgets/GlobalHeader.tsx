@@ -2,11 +2,11 @@ import { Search } from "lucide-react";
 import useWorkspaceStore from "../../store/useWorkspaceStore";
 
 export default function GlobalHeader() {
-  const name = useWorkspaceStore((s) => s.title);
+  const name = useWorkspaceStore((s) => s.workspaceName);
   return (
     <header className="p-2">
       <div className="flex justify-between items-center">
-        <button className="px-1.5 py-1 gap-2 bg-gray-200 flex rounded-md items-center">
+        <button className="px-1.5 py-1 gap-2 bg-surface-tertiary flex rounded-md items-center">
           <div className="bg-primary-500  text-text-inverse rounded-lg px-2">
             {name[0]}
           </div>

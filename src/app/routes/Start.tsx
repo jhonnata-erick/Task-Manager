@@ -7,9 +7,11 @@ export default function Start() {
   const navigate = useNavigate();
   useEffect(() => {
     try {
-      const workspaces = getDBfromLocalStorage();
-      if (workspaces.length > 0)
-        navigate(`/app/JohnDoe/${workspaces[0].id}/board/overview`);
+      const workspace = getDBfromLocalStorage();
+      if (workspace)
+        navigate(
+          `/app/${Object.values(workspace.projects)[0].id}/board/overview`,
+        );
     } catch (error) {
       console.log(error);
     }

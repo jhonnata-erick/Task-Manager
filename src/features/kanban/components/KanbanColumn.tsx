@@ -1,12 +1,12 @@
 import { Circle, Plus } from "lucide-react";
-import type { Task } from "../../../types/workspace";
+import type { StatusId, Task } from "../../../types/workspace";
 import TaskonKanban from "./TaskonKanban";
 import { CollisionPriority } from "@dnd-kit/abstract";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { useDroppable } from "@dnd-kit/react";
 
 interface KanbanColumnProperties {
-  columnId: `status-${number}`;
+  columnId: StatusId;
   columnName: string;
   tasks: Task[];
   index?: number;

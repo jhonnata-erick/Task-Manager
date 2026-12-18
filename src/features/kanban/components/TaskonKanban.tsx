@@ -1,10 +1,10 @@
 import { Calendar, Flag } from "lucide-react";
-import type { Task } from "../../../types/workspace";
+import type { StatusId, Task } from "../../../types/workspace";
 import { useSortable } from "@dnd-kit/react/sortable";
 
 interface TaskonKanbanProperties {
   task: Task;
-  statusId: `status-${number}`;
+  statusId: StatusId;
   index?: number;
 }
 
