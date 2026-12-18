@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import WorkspaceNavigation from "../../features/workspaces/components/navigation";
+import WorkspaceNavigation from "../../../features/workspaces/components/navigation";
 
 export const Board = () => {
   return (

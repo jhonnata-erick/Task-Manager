@@ -1,5 +1,5 @@
 import { RouterProvider } from "react-router/dom";
-import router from "./routes";
+import router from "./router";
 import useConnectionStore from "../store/useConnectionStore";
 import { useEffect } from "react";
 import { Navigate, useParams } from "react-router";

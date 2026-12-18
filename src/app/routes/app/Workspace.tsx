@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import useWorkspaceStore from "../../store/useWorkspaceStore";
+import useWorkspaceStore from "../../../store/useWorkspaceStore";
 import { Outlet, useNavigate, useParams } from "react-router";
-import { projectIdSchema } from "../../types/workspace";
+import { projectIdSchema } from "../../../types/workspace";
 
 export const Workspace = () => {
   const { projectId } = useParams<{

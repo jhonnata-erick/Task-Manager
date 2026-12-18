@@ -2,10 +2,9 @@ import { createBrowserRouter } from "react-router";
 import OnlineWrapper from "./OnlineWrapper";
 import Start from "./routes/Start";
 import Offline from "./routes/Offline";
-import Application from "./routes/Application";
-import BuildWorkspaceForm from "../features/workspaces/components/BuildWorkspaceForm";
-import { Workspace } from "./routes/Workspace";
-import { Board } from "./routes/Board";
+import Application from "./routes/app/Application";
+import { Workspace } from "./routes/app/Workspace";
+import { Board } from "./routes/app/Board";
 import { TabManager } from "../features/workspaces/components/TabManager";
 const router = createBrowserRouter([
   {
@@ -13,7 +12,6 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Start /> },
       { path: "/start", element: <Start /> },
-      { path: "/createworkspace", element: <BuildWorkspaceForm /> },
       {
         path: "app",
         element: <Application />,

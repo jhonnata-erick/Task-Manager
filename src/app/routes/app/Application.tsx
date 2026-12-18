@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useParams } from "react-router";
-import AppViewLayout from "../../components/layout/app/AppViewLayout";
-import getDBfromLocalStorage from "../../utils/GetDatabase";
+import AppViewLayout from "../../../components/layout/app/AppViewLayout";
+import getDBfromLocalStorage from "../../../utils/GetDatabase";
 export default function App() {
   const { projectId } = useParams<{
     projectId: string;
