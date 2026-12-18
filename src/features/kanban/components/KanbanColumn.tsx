@@ -33,16 +33,22 @@ const KanbanColumn = ({
   return (
     <div
       ref={ref}
-      className="shrink-0 w-80 bg-surface-secondary rounded-xl p-2 h-fit"
+      className="group shrink-0 w-80 bg-surface-secondary rounded-xl p-2 h-fit "
     >
       <div className="grid gap-4">
-        <div className="flex gap-3 items-center">
-          <div className="flex gap-1 px-1 bg-surface-tertiary items-center rounded-lg">
-            <Circle size={18} />
-            <p>{columnName}</p>
+        <div className="flex justify-between items-center">
+          <div className="flex gap-3 items-center">
+            <div className="flex gap-1 px-2 bg-surface-tertiary items-center rounded-lg font-medium">
+              <Circle size={18} />
+              <p>{columnName.toLocaleUpperCase()}</p>
+            </div>
+            <p className="text-gray-500 font-semibold">{tasks.length}</p>
           </div>
-          <p className="text-gray-500 font-semibold">{tasks.length}</p>
+          <div className="opacity-0 group-hover:opacity-100 duration-75 ease-in-out">
+            OPCOES
+          </div>
         </div>
+
         <div ref={droppableReference} className="grid gap-3">
           <div className="grid gap-3">
             {tasks.map((task, index) => (
