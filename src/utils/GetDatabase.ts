@@ -1,14 +1,14 @@
-import type { Database } from "../types/workspace";
+import { databaseSchema, type Database } from "../types/workspace";
 
-export default function getDBfromLocalStorage() {
+export default function getDBfromLocalStorage(): Database | undefined {
   try {
-    const rawDB =
-      localStorage.getItem("workspaces") ||
-      localStorage.setItem("workspaces", JSON.stringify([]));
-    const database_: Database = JSON.parse(rawDB || "{}");
+    const rawDB = localStorage.getItem("workspaces");
+    if (!rawDB) return;
+    const storage = JSON.parse(rawDB);
+    const database_ = databaseSchema.parse(storage);
     return database_;
   } catch (error) {
     console.log(error);
-    return {};
+    return;
   }
 }
