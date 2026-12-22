@@ -1,5 +1,5 @@
 import type { InputTextProperties } from "../../../types/formTypes";
-import { FieldWrapper } from "./fieldWrapper";
+import { FieldWrapper } from "./FieldWrapper";
 import { Input } from "./input/input";
 import { FieldProvider } from "./input/provider";
 

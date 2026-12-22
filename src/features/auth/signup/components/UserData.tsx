@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import Button from "../../../../components/ui/button/button";
 import { ToggledButton } from "../../../../components/ui/button/toggledButton";
-import { FieldWrapper } from "../../../../components/ui/form/fieldWrapper";
+import { FieldWrapper } from "../../../../components/ui/form/FieldWrapper";
 import { Input } from "../../../../components/ui/form/input/input";
 import { FieldProvider } from "../../../../components/ui/form/input/provider";
 import { InputText } from "../../../../components/ui/form/inputText";

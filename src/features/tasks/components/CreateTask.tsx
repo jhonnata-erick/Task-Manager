@@ -15,7 +15,7 @@ import type {
   Task,
   TaskId,
 } from "../../../types/workspace";
-import { FieldWrapper } from "../../../components/ui/form/fieldWrapper";
+import { FieldWrapper } from "../../../components/ui/form/FieldWrapper";
 import { FieldProvider } from "../../../components/ui/form/input/provider";
 import { Input } from "../../../components/ui/form/input/input";
 import { useOverlayContext } from "../../../components/ui/overlay/OverlayProvider";
