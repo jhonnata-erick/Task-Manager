@@ -2,10 +2,10 @@ import { ChevronDown } from "lucide-react";
 import {
   OverlayProvider,
   useOverlayContext,
-} from "../../../components/ui/overlay/OverlayProvider";
-import { OverlayTrigger } from "../../../components/ui/overlay/OverlayTrigger";
-import OverlayContent from "../../../components/ui/overlay/OverlayContent";
-import type { AppColors, HexColor } from "../../../types/workspace";
+} from "../../../../components/ui/overlay/OverlayProvider";
+import { OverlayTrigger } from "../../../../components/ui/overlay/OverlayTrigger";
+import OverlayContent from "../../../../components/ui/overlay/OverlayContent";
+import type { AppColors, HexColor } from "../../../../types/workspace";
 
 interface StatusColorPickerProperties {
   readonly statusId: string;

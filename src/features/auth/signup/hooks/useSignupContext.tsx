@@ -6,8 +6,8 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import useWorkspaceStore from "../../../store/useWorkspaceStore";
-import type { AppColors, HexColor } from "../../../types/workspace";
+import useWorkspaceStore from "../../../../store/useWorkspaceStore";
+import type { AppColors, HexColor } from "../../../../types/workspace";
 import { createStatusId } from "../utils/workspaceBuilding";
 
 interface UserDataStep {

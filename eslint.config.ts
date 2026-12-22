@@ -8,6 +8,7 @@ import prettier from "eslint-plugin-prettier";
 import configPrettier from "eslint-config-prettier";
 import { defineConfig } from "eslint/config";
 import { fileURLToPath } from "node:url";
+import importX from "eslint-plugin-import-x";
 import path from "node:path";
 
 // Obter de forma segura o diretório do arquivo de configuração atual
@@ -38,6 +39,7 @@ export default defineConfig(
       },
     },
     plugins: {
+      "import-x": importX,
       prettier: prettier,
     },
     extends: [
@@ -72,8 +74,15 @@ export default defineConfig(
 
       "@eslint-react/exhaustive-deps": "warn",
       "@eslint-react/naming-convention-ref-name": "off",
+
+      "import-x/no-unresolved": "error",
     },
     settings: {
+      "import-x/resolver": {
+        typescript: {
+          alwaysTryTypes: true,
+        },
+      },
       react: {
         version: "detect",
       },

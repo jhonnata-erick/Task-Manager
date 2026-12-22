@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { X } from "lucide-react";
-import getDBfromLocalStorage from "../../utils/GetDatabase";
+import getDBfromLocalStorage from "../../../utils/GetDatabase";
 import { UserDataStep } from "./components/UserData";
 import { ProjectBuild } from "./components/ProjectBuild";
-import { Form } from "../../components/ui/form/form";
+import { Form } from "../../../components/ui/form/form";
 import { SignupSidebar } from "./components/Sidebar";
 import { useSignupContext } from "./hooks/useSignupContext";
 import { createProjectId, createUserId } from "./utils/workspaceBuilding";
-import type { Database, Project, Status } from "../../types/workspace";
-import useWorkspaceStore from "../../store/useWorkspaceStore";
+import type { Database, Project, Status } from "../../../types/workspace";
+import useWorkspaceStore from "../../../store/useWorkspaceStore";
 
 const stepsInfo = {
   0: {

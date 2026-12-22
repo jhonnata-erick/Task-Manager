@@ -1,9 +1,9 @@
 import { ArrowLeft, ArrowRight, Folder, Plus } from "lucide-react";
 import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
-import Button from "../../../components/ui/button/button";
-import { InputText } from "../../../components/ui/form/inputText";
-import type { HexColor, StatusId } from "../../../types/workspace";
+import Button from "../../../../components/ui/button/button";
+import { InputText } from "../../../../components/ui/form/inputText";
+import type { HexColor, StatusId } from "../../../../types/workspace";
 import { useSignupContext } from "../hooks/useSignupContext";
 import { createStatusId, requireNonEmpty } from "../utils/workspaceBuilding";
 import { SortableStatusItem } from "./SortableStatusItem";

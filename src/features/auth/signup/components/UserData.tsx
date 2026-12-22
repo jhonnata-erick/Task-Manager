@@ -5,12 +5,12 @@ import {
   LockKeyholeIcon,
   User,
 } from "lucide-react";
-import Button from "../../../components/ui/button/button";
-import { ToggledButton } from "../../../components/ui/button/toggledButton";
-import { FieldWrapper } from "../../../components/ui/form/fieldWrapper";
-import { Input } from "../../../components/ui/form/input/input";
-import { FieldProvider } from "../../../components/ui/form/input/provider";
-import { InputText } from "../../../components/ui/form/inputText";
+import Button from "../../../../components/ui/button/button";
+import { ToggledButton } from "../../../../components/ui/button/toggledButton";
+import { FieldWrapper } from "../../../../components/ui/form/fieldWrapper";
+import { Input } from "../../../../components/ui/form/input/input";
+import { FieldProvider } from "../../../../components/ui/form/input/provider";
+import { InputText } from "../../../../components/ui/form/inputText";
 import { useState } from "react";
 import { useSignupContext } from "../hooks/useSignupContext";
 import { requireNonEmpty } from "../utils/workspaceBuilding";

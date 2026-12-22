@@ -1,5 +1,5 @@
-import type { ProjectId, StatusId, UserId } from "../../../types/workspace";
-import { getCrypto } from "../../../utils/idgen";
+import type { ProjectId, StatusId, UserId } from "../../../../types/workspace";
+import { getCrypto } from "../../../../utils/idgen";
 
 export const createUserId = (): UserId =>
   `u${getCrypto.letters(3)}${getCrypto.numbers(3)}${getCrypto.letters(1)}` as UserId;
