@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import CreateTask from "./CreateTask";
+import { CreateTask } from "./CreateTask";
 
 const meta = {
   component: CreateTask,

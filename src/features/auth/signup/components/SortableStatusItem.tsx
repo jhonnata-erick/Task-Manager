@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { GripVertical, Trash2 } from "lucide-react";
 import { useSortable } from "@dnd-kit/react/sortable";
-import type { AppColors, HexColor, StatusId } from "../../../types/workspace";
+import type {
+  AppColors,
+  HexColor,
+  StatusId,
+} from "../../../../types/workspace";
 import { StatusColorPicker } from "./StatusColorPicker";
 
 export interface SignupStatusDraft {
