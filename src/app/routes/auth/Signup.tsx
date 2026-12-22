@@ -1,6 +1,6 @@
 import { FormProvider } from "../../../components/ui/form/formProvider";
-import { SignupProvider } from "../../../features/signup/hooks/useSignupContext";
-import { SignupForm } from "../../../features/signup/SignupForm";
+import { SignupProvider } from "../../../features/auth/signup/hooks/useSignupContext";
+import { SignupForm } from "../../../features/auth/signup/SignupForm";
 
 export default function Signup() {
   return (
