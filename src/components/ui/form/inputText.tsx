@@ -4,6 +4,7 @@ import { Input } from "./input/input";
 import { FieldProvider } from "./input/provider";
 
 export const InputText = ({
+  icon,
   name,
   label,
   fieldValidation,
@@ -12,10 +13,16 @@ export const InputText = ({
   ...properties
 }: Omit<InputTextProperties, "type" | "children">) => {
   return (
-    <FieldProvider name={name} label={label} fieldValidation={fieldValidation}>
+    <FieldProvider
+      key={`${name}${label?.trim()}`}
+      name={name}
+      label={label}
+      fieldValidation={fieldValidation}
+    >
       <FieldWrapper>
         <Input
           {...properties}
+          icon={icon}
           type="text"
           validateOnBlur={validateOnBlur}
           className={className}

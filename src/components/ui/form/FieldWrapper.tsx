@@ -1,18 +1,18 @@
 import { useFieldContext } from "./input/provider";
 
-export function FieldWrapper({
-  id,
-  children,
-}: Readonly<FieldWrapperProperties>) {
+export function FieldWrapper({ children }: Readonly<FieldWrapperProperties>) {
   const { fieldKey, fieldData } = useFieldContext();
+  console.log(fieldData);
   return (
     <div className={`grid gap-1 ${fieldData.error ? "text-danger" : ""}`}>
       {fieldData.label && (
-        <label htmlFor={id || fieldKey + "Id"}>{fieldData.label}</label>
+        <label className="font-semibold" htmlFor={fieldKey + "Id"}>
+          {fieldData.label}
+        </label>
       )}
       {children}
       {fieldData.error && (
-        <label className="text-sm" htmlFor={id || fieldKey + "Id"}>
+        <label className="text-sm" htmlFor={fieldKey + "Id"}>
           {fieldData.errorMessage}
         </label>
       )}
@@ -22,5 +22,4 @@ export function FieldWrapper({
 interface FieldWrapperProperties {
   className?: string;
   children: React.ReactNode;
-  id?: string;
 }

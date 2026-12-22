@@ -52,7 +52,16 @@ export function FieldProvider({
   const [fieldData, setFieldData] = useState<FieldProperties>(
     formData[name] || initialValue,
   );
-
+  const setFieldError = (message: string) =>
+    setFieldData({ ...fieldData, error: true, errorMessage: message });
+  setFormData((previous) => {
+    if (!previous[fieldKey].setFieldError)
+      return {
+        ...previous,
+        [fieldKey]: { ...previous[fieldKey], setFieldError: setFieldError },
+      };
+    return previous;
+  });
   const setFieldtoFormData: (
     update: FieldProperties | ((previous: FieldProperties) => FieldProperties),
   ) => void = (update) => {

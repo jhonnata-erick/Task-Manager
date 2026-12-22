@@ -110,6 +110,7 @@ export type ProjectsRecord = z.infer<typeof projectsRecordSchema>;
 export const databaseSchema = z.object({
   id: userIdSchema,
   username: z.string(),
+  password: z.string(),
   workspaceName: z.string(),
   projects: projectsRecordSchema,
 });
@@ -151,12 +152,42 @@ export type boardViews = z.infer<typeof viewsSchema>;
 type SetStateCallback<T> = (data: T) => T;
 
 // ============================================================
+// App default colors
+// ============================================================
+
+export const hexColorSchema = z.custom<`#${string | number}`>((value) => {
+  return (
+    typeof value === "string" &&
+    /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)
+  );
+});
+export type HexColor = z.infer<typeof hexColorSchema>;
+
+export const appColorsSchema = z.record(z.string(), hexColorSchema);
+export type AppColors = z.infer<typeof appColorsSchema>;
+
+export const defaultColorsSchema = z.literal([
+  "green",
+  "yellow",
+  "orange",
+  "red",
+  "purple",
+  "blue",
+  "sky",
+  "lime",
+  "pink",
+  "gray",
+]);
+export type DefaultColors = z.infer<typeof defaultColorsSchema>;
+// ============================================================
 // WorkspaceStore
 // ============================================================
 export const workspaceStoreSchema = z.object({
   userId: userIdSchema.optional(),
   projectId: projectIdSchema.optional(),
   color: z.string(),
+  defaultColors: z.record(defaultColorsSchema, hexColorSchema),
+  appColors: appColorsSchema,
   workspaceName: z.string(),
   title: z.string(),
   tasks: tasksArraySchema,

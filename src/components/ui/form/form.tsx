@@ -53,6 +53,8 @@ export const Form = ({
               : undefined;
 
             if (typeof validation === "string") {
+              const setFieldError = formDataRef.current[key].setFieldError;
+              if (setFieldError) setFieldError(validation);
               setFormData({
                 ...formDataRef.current,
                 [key]: {

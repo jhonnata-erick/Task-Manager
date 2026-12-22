@@ -4,10 +4,12 @@ import { useFieldContext } from "./provider";
 import type { ChangeEventHandler, FocusEventHandler, RefObject } from "react";
 
 export function Input({
+  icon,
   type,
   value,
   className,
   validateOnBlur,
+  children,
   ...properties
 }: InputProperties) {
   const { fieldKey, fieldData, setFieldtoFormData } = useFieldContext();
@@ -71,9 +73,10 @@ export function Input({
   return (
     <div
       className={twMerge(
-        `flex ${className} ${fieldData.error ? "outline outline-danger hover:bg-danger-subtle" : ""} ${fieldData.focused ? "outline outline-border hover:bg-transparent" : ""} `,
+        `flex gap-2 items-center ${className} ${fieldData.error ? "outline outline-danger hover:bg-danger-subtle" : ""} ${fieldData.focused ? "outline outline-border hover:bg-transparent" : ""} `,
       )}
     >
+      {icon}
       <input
         {...properties}
         type={type}
@@ -83,9 +86,10 @@ export function Input({
         onFocus={handleFocus}
         onBlur={handleBlur}
         name={fieldKey}
-        id={properties.id || fieldKey + "Id"}
+        id={fieldKey + "Id"}
         value={value}
       />
+      {children}
     </div>
   );
 }

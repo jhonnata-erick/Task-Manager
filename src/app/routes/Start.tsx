@@ -19,7 +19,7 @@ export default function Start() {
   return (
     <main>
       <h1>Start Page</h1>
-      <AnchorButton to="/createWorkspace">Get Started</AnchorButton>
+      <AnchorButton to="/signup">Get Started</AnchorButton>
     </main>
   );
 }

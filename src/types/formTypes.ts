@@ -1,4 +1,9 @@
-import type { DetailedHTMLProps, InputHTMLAttributes, RefObject } from "react";
+import type {
+  DetailedHTMLProps,
+  InputHTMLAttributes,
+  ReactNode,
+  RefObject,
+} from "react";
 
 export interface FieldProperties {
   label?: string;
@@ -9,6 +14,7 @@ export interface FieldProperties {
   focused: boolean;
   error: boolean;
   errorMessage: string | null;
+  setFieldError?: (message: string) => void;
   validation?: (value: fieldValue) => true | string;
 }
 export type fieldValue = string | number | readonly string[] | Date;
@@ -21,10 +27,19 @@ export interface FieldProviderProperties {
 export interface InputProperties extends Readonly<
   Omit<
     DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>,
-    "onChange" | "onFocus" | "onBlur" | "style" | "ref" | "name"
+    | "onChange"
+    | "onFocus"
+    | "onBlur"
+    | "style"
+    | "ref"
+    | "name"
+    | "children"
+    | "id"
   >
 > {
+  readonly icon?: React.ReactNode;
   readonly validateOnBlur?: boolean;
+  readonly children?: ReactNode;
 }
 
 export type InputTextProperties = InputProperties & FieldProviderProperties;
