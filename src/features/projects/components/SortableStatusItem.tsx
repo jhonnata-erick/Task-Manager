@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { GripVertical, Trash2 } from "lucide-react";
 import { useSortable } from "@dnd-kit/react/sortable";
-import type {
-  AppColors,
-  HexColor,
-  StatusId,
-} from "../../../../types/workspace";
+import type { AppColors, HexColor, StatusId } from "../../../types/workspace";
+import type { StatusDraft } from "../utils/projectHelpers";
 import { StatusColorPicker } from "./StatusColorPicker";
 
-export interface SignupStatusDraft {
-  id: StatusId;
-  title: string;
-  color: HexColor;
-}
-
 interface SortableStatusItemProperties {
-  readonly status: SignupStatusDraft;
+  readonly status: StatusDraft;
   readonly index: number;
   readonly colors: AppColors;
   readonly onRename: (id: StatusId, newTitle: string) => void;

@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { Task } from "../../../types/workspace";
+import type { HexColor, Task } from "../../../types/workspace";
 import KanbanColumn from "./KanbanColumn";
 import { useEffect, useRef } from "react";
 import { CreateTask } from "../../tasks/components/CreateTask";
@@ -20,7 +20,7 @@ interface KanbanBoardProperties {
     id: `s-${number}`;
     type: "status";
     title: string;
-    color: string;
+    color: HexColor;
   }[];
   boardName: string;
 }
@@ -88,6 +88,7 @@ const KanbanBoard = ({ kanbanTree, boardName }: KanbanBoardProperties) => {
                 key={column.id}
                 columnId={column.id}
                 columnName={column.title}
+                color={column.color}
                 index={index}
                 tasks={column.tasks}
               />
