@@ -54,13 +54,15 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     setWorkspaceData: (id) => {
       const database = getDBfromLocalStorage();
       if (!database) {
-        return;
+        throw new Error("no database", {
+          cause: "database do not exist on local storage",
+        });
       }
       try {
         const projectId = projectIdSchema.parse(id);
-        const project: Project = projectSchema.parse(
-          database.projects[projectId],
-        );
+        const searchResult: Project | undefined = database.projects[projectId];
+        if (!searchResult) throw new Error("404");
+        const project: Project = projectSchema.parse(searchResult);
         const userId = userIdSchema.parse(projectId.split("-p")[0]);
         set({
           userId: userId,
@@ -72,8 +74,9 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         });
       } catch (error) {
         if (error instanceof z.ZodError) {
-          console.error(error.issues);
+          return console.error(error.issues);
         }
+        throw error;
       }
     },
 

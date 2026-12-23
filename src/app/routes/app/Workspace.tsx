@@ -16,8 +16,10 @@ export const Workspace = () => {
     try {
       const id = projectIdSchema.parse(projectId);
       setWorkspaceData(id);
-    } catch {
-      navigate("/notFound");
+    } catch (error) {
+      if (error === "404") {
+        navigate("/notFound");
+      } else navigate("/start");
     }
   }, [setWorkspaceData, projectId, navigate]);
   console.log("workspace");
