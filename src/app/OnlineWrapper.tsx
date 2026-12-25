@@ -1,13 +1,8 @@
-import useTaskMgrStore from "../store/useTaskMgrStore";
+import useConnectionStore from "../store/useConnectionStore";
 import { Navigate, Outlet } from "react-router";
 
-function OnlineWrapper() {
-  const isOnline = useTaskMgrStore((store) => store.online);
+export default function OnlineWrapper() {
+  const isOnline = useConnectionStore((store) => store.online);
 
-  if (isOnline === false) {
-    return <Navigate to={"/offline"} />;
-  }
-
-  return <Outlet />;
+  return isOnline ? <Outlet /> : <Navigate to={"/offline"} />;
 }
-export default OnlineWrapper;

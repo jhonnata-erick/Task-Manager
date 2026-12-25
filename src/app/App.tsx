@@ -1,9 +1,11 @@
 import { RouterProvider } from "react-router/dom";
-import router from "./routes";
-import useTaskMgrStore from "../store/useTaskMgrStore";
+import router from "./router";
+import useConnectionStore from "../store/useConnectionStore";
 import { useEffect } from "react";
-function App() {
-  const initConnectionListener = useTaskMgrStore(
+import { Navigate, useParams } from "react-router";
+export default function App() {
+  const { app } = useParams<{ app: string }>();
+  const initConnectionListener = useConnectionStore(
     (store) => store.initConnectionListener,
   );
   useEffect(() => {
@@ -11,7 +13,6 @@ function App() {
 
     return () => cleanup();
   }, [initConnectionListener]);
+  if (app) return <Navigate to="start" />;
   return <RouterProvider router={router} />;
 }
-
-export default App;
