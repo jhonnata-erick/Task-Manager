@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import getDBfromLocalStorage from "../../utils/GetDatabase";
 import AnchorButton from "../../components/ui/button/navButton";
-import { GrindLogLogo } from "../../components/GrindLogLogo";
+import { GrindLogLogo } from "../../components/widgets/GrindLogLogo";
 
 const FEATURES = [
   {

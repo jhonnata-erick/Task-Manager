@@ -17,7 +17,7 @@ const FieldContext = createContext<FieldContext | null>(null);
 export const useFieldContext = () => {
   const context = use(FieldContext);
   if (!context) {
-    throw new Error("no context");
+    throw new Error("no input context");
   }
   return context;
 };

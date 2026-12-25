@@ -1,9 +1,7 @@
-import type { ButtonHTMLAttributes, DetailedHTMLProps } from "react";
 import { useOverlayContext } from "./OverlayProvider";
-interface OverlayTriggerProperties extends DetailedHTMLProps<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  HTMLButtonElement
-> {
+import type { ButtonProperties } from "../button/button";
+import Button from "../button/button";
+export interface OverlayTriggerProperties extends ButtonProperties {
   id?: string;
   children: React.ReactNode;
 }
@@ -17,7 +15,7 @@ export const OverlayTrigger = ({
 }: OverlayTriggerProperties) => {
   const { toggle, triggerRef } = useOverlayContext();
   return (
-    <button
+    <Button
       {...properties}
       id={id}
       ref={triggerRef}
@@ -31,6 +29,6 @@ export const OverlayTrigger = ({
       }}
     >
       {children}
-    </button>
+    </Button>
   );
 };

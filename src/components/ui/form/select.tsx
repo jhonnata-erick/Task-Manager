@@ -18,7 +18,7 @@ const SelectContext = createContext<SelectProvider | null>(null);
 const useSelectContext = () => {
   const context = use(SelectContext);
   if (!context) {
-    throw new Error("No context");
+    throw console.log("No select context");
   }
   return context;
 };
@@ -76,7 +76,7 @@ function SelectInput({
       </OverlayTrigger>
 
       <OverlayContent
-        id={id || name}
+        id={id || `${name}contentId`}
         className={`flex flex-col bg-surface items-center border border-border rounded-md px-1 py-1`}
       >
         <SelectContext value={{ selected, setSelected, name }}>
@@ -95,6 +95,20 @@ export function Select({
   defaultValue,
   ...properties
 }: SelectProperties) {
+  if (!name)
+    return (
+      <OverlayProvider position="relative">
+        <SelectInput
+          name={name}
+          label={label}
+          firstElement={firstElement}
+          defaultValue={defaultValue}
+          {...properties}
+        >
+          {children}
+        </SelectInput>
+      </OverlayProvider>
+    );
   return (
     <OverlayProvider position="relative">
       <FieldProvider name={name} label={label}>
@@ -120,7 +134,7 @@ interface OptionProperties extends Readonly<
 }
 
 interface SelectProvider {
-  name: string;
+  name?: string;
   selected: React.ReactNode;
   setSelected: Dispatch<SetStateAction<React.ReactNode>>;
 }
@@ -130,7 +144,7 @@ interface SelectProperties extends Readonly<
 > {
   readonly defaultValue: string | number | readonly string[];
   readonly firstElement: React.ReactNode;
-  readonly name: string;
+  readonly name?: string;
   readonly label?: string;
   readonly children?: React.ReactNode;
 }

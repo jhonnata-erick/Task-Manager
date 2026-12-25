@@ -145,6 +145,7 @@ const OverlayContent = ({
       <div
         onClick={() => {
           if (closeOnClickInside) {
+            console.log(closeOnClickInside);
             close();
           }
         }}

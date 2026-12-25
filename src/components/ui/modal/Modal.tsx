@@ -1,6 +1,9 @@
 import { X } from "lucide-react";
 import { OverlayProvider, useOverlayContext } from "../overlay/OverlayProvider";
-import { OverlayTrigger } from "../overlay/OverlayTrigger";
+import {
+  OverlayTrigger,
+  type OverlayTriggerProperties,
+} from "../overlay/OverlayTrigger";
 import OverlayContent from "../overlay/OverlayContent";
 
 interface ModalProperties {
@@ -35,11 +38,20 @@ export function ModalContent({
 export function ModalTrigger({
   children,
   className = "",
-}: Readonly<{ children: React.ReactNode; className?: string }>) {
-  return <OverlayTrigger className={className}>{children}</OverlayTrigger>;
+  ...properties
+}: Readonly<OverlayTriggerProperties>) {
+  return (
+    <OverlayTrigger {...properties} className={className}>
+      {children}
+    </OverlayTrigger>
+  );
 }
 export function ModalProvider({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return <OverlayProvider closeOn="clickout">{children}</OverlayProvider>;
+  closeOn = "clickout",
+}: Readonly<{
+  children: React.ReactNode;
+  closeOn?: "clickout" | "closeBtn" | "timeover";
+}>) {
+  return <OverlayProvider closeOn={closeOn}>{children}</OverlayProvider>;
 }

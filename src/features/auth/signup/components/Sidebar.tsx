@@ -1,4 +1,4 @@
-import { GrindLogLogo } from "../../../../components/GrindLogLogo";
+import { GrindLogLogo } from "../../../../components/widgets/GrindLogLogo";
 
 interface SignupSidebarProperties {
   currentStep: 1 | 2;
